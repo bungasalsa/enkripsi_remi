@@ -155,8 +155,8 @@ Buka langsung melalui browser di: **[https://remi.bungasalsabilla.my.id](https:/
 ### Opsi 2 — Buka Langsung di Lokal
 1. Clone atau unduh repositori ini:
    ```bash
-   git clone https://github.com/USERNAME/NAMA-REPO.git
-   cd NAMA-REPO
+   git clone git clone https://github.com/bungasalsa/enkripsi_remi.git
+   cd enkripsi_remi
    ```
 2. Klik dua kali file **`index.html`** untuk membukanya langsung di browser (Chrome, Edge, Firefox, atau Safari), atau gunakan **VS Code Live Server**.
 
