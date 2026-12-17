@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kriptografi Kartu Remi — Substitusi &amp; Geser Huruf</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script src="js/tailwind-config.js"></script>
+</head>
+<body class="bg-slate-50 text-slate-900 font-sans antialiased min-h-screen selection:bg-crimson-600 selection:text-white">
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300 translate-y-2 opacity-0">
+    <div class="flex items-center gap-2.5 bg-slate-900 border border-slate-800 text-white px-4 py-3 rounded-xl shadow-xl">
+      <span id="toast-icon" class="text-emerald-400 font-bold">✓</span>
+      <span id="toast-message" class="text-sm font-medium">Berhasil disalin!</span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="border-b border-slate-200 bg-white/85 backdrop-blur-md sticky top-0 z-30">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-crimson-500 to-crimson-700 flex items-center justify-center shadow-md shadow-crimson-600/25 border border-crimson-400/40 shrink-0">
+          <span class="text-xl text-white leading-none">♠</span>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">Kriptografi Kartu Remi</h1>
+          <p class="text-xs text-slate-500">Metode Substitusi 6 Simbol (30 Slot) &amp; Geser Huruf Berbasis Tabel</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button id="btn-load-example" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-sm transition cursor-pointer">
+          Muat Contoh (HALLO)
+        </button>
+        <button id="btn-random-key" type="button" class="px-3.5 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-crimson-600 hover:bg-crimson-700 text-white shadow-sm shadow-crimson-600/25 transition cursor-pointer">
+          Acak Kunci
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+
+    <!-- Section 1: Proses Pembuatan Kunci (Berurutan 3 Langkah) -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-crimson-600"></span>
+            Proses Pembuatan Kunci
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">
+            Urutan wajib: tentukan <strong class="text-slate-800">Kunci Utama</strong> → susun <strong class="text-slate-800">Kunci Shifting</strong> berdasarkan Kunci Utama → <strong class="text-slate-800">Kunci Akhir</strong> dihasilkan otomatis.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <div class="flex items-center gap-1.5 text-xs font-mono text-slate-500 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-200">
+            <span>Simbol:</span>
+            <span class="text-slate-900 font-semibold">S♠</span>
+            <span class="text-crimson-600 font-semibold">H♥</span>
+            <span class="text-slate-900 font-semibold">K♣</span>
+            <span class="text-crimson-600 font-semibold">W♦</span>
+            <span class="text-amber-600 font-semibold">J</span>
+            <span class="text-amber-600 font-semibold">Q</span>
+          </div>
+          <button id="btn-reset-key" type="button" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-sm transition cursor-pointer">
+            Reset Kunci
+          </button>
+        </div>
+      </div>
+
+      <!-- Visual Stepper Progress -->
+      <div class="mb-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <div id="stepper-1" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-crimson-50 border border-crimson-200 text-crimson-700 transition">
+          <span id="stepper-dot-1" class="w-4 h-4 rounded-full bg-crimson-600 text-white text-[10px] font-bold flex items-center justify-center">1</span>
+          <span>1. Kunci Utama</span>
+        </div>
+        <span class="text-slate-400 select-none">→</span>
+        <div id="stepper-2" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-500 transition">
+          <span id="stepper-dot-2" class="w-4 h-4 rounded-full bg-slate-200 text-slate-500 text-[10px] font-bold flex items-center justify-center">2</span>
+          <span>2. Kunci Shifting</span>
+        </div>
+        <span class="text-slate-400 select-none">→</span>
+        <div id="stepper-3" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-slate-500 transition">
+          <span id="stepper-dot-3" class="w-4 h-4 rounded-full bg-slate-200 text-slate-500 text-[10px] font-bold flex items-center justify-center">3</span>
+          <span>3. Kunci Akhir (Otomatis)</span>
+        </div>
+      </div>
+
+      <!-- 3 Sequential Step Cards -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+
+        <!-- LANGKAH 1: Kunci Utama -->
+        <div id="card-step-1" class="rounded-2xl bg-white border border-slate-200 p-4 flex flex-col justify-between gap-3 transition">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="badge-step-1" class="w-6 h-6 rounded-lg bg-crimson-600 text-white text-xs font-bold flex items-center justify-center shrink-0">1</span>
+                <div>
+                  <label for="input-main-key" class="block text-xs font-bold uppercase tracking-wider text-slate-900">Kunci Utama</label>
+                  <span class="text-[11px] text-slate-500">6 simbol unik (posisi ganjil)</span>
+                </div>
+              </div>
+              <span id="status-step-1" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-crimson-50 text-crimson-700 border border-crimson-200">0/6 Simbol</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <input
+                id="input-main-key"
+                type="text"
+                maxlength="6"
+                value=""
+                placeholder="SHKWJQ"
+                autocomplete="off"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 focus:border-crimson-500 focus:ring-2 focus:ring-crimson-500/20 outline-none font-mono text-base font-bold tracking-widest uppercase text-slate-900 placeholder-slate-400 transition"
+              />
+              <button id="btn-backspace-main" type="button" title="Hapus 1 huruf" class="px-2.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer shrink-0">
+                ⌫
+              </button>
+            </div>
+
+            <!-- Interactive 6-Symbol Picker -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span class="text-[11px] text-slate-500">Klik urutan simbol atau ketik:</span>
+                <button id="btn-clear-main" type="button" class="text-[11px] text-slate-500 hover:text-slate-800 transition cursor-pointer">Bersihkan</button>
+              </div>
+              <div id="main-symbol-picker" class="grid grid-cols-6 gap-1.5">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div id="main-key-feedback" class="text-[11px] leading-relaxed rounded-lg px-2.5 py-2 bg-slate-50 border border-slate-200 text-slate-600">
+            Permutasi 6 simbol unik menentukan tabel 30 slot dan 4 simbol geser.
+          </div>
+        </div>
+
+        <!-- LANGKAH 2: Kunci Shifting -->
+        <div id="card-step-2" class="rounded-2xl bg-slate-50/80 border border-slate-200 p-4 flex flex-col justify-between gap-3 transition">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="badge-step-2" class="w-6 h-6 rounded-lg bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">2</span>
+                <div>
+                  <label for="input-shift-key" class="block text-xs font-bold uppercase tracking-wider text-slate-900">Kunci Shifting</label>
+                  <span class="text-[11px] text-slate-500">5 simbol dari Kunci Utama (≤ 4)</span>
+                </div>
+              </div>
+              <span id="status-step-2" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200">Terkunci</span>
+            </div>
+
+            <!-- Locked Notice (shown when Step 1 is invalid) -->
+            <div id="shift-locked-notice" class="rounded-xl bg-white border border-dashed border-slate-300 p-4 text-center space-y-1.5">
+              <div class="text-base text-slate-400">🔒</div>
+              <p class="text-xs font-semibold text-slate-700">Langkah 2 Terkunci</p>
+              <p class="text-[11px] text-slate-500">Selesaikan <strong class="text-slate-700">Langkah 1 (Kunci Utama)</strong> terlebih dahulu untuk menentukan 4 simbol geser yang diizinkan.</p>
+            </div>
+
+            <!-- Unlocked Controls (shown when Step 1 is valid) -->
+            <div id="shift-unlocked-body" class="hidden space-y-3">
+              <div class="flex items-center gap-2">
+                <input
+                  id="input-shift-key"
+                  type="text"
+                  maxlength="5"
+                  value=""
+                  placeholder="KWJKW"
+                  disabled
+                  autocomplete="off"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-white border border-slate-300 focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 outline-none font-mono text-base font-bold tracking-widest uppercase text-amber-700 placeholder-slate-400 disabled:opacity-50 disabled:cursor-not-allowed transition"
+                />
+                <button id="btn-backspace-shift" type="button" title="Hapus 1 huruf" class="px-2.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 text-xs font-bold transition cursor-pointer shrink-0">
+                  ⌫
+                </button>
+              </div>
+
+              <!-- Dynamic 4-Symbol Picker Derived from Kunci Utama -->
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] text-slate-500">Simbol geser dari Kunci Utama (boleh berulang):</span>
+                  <button id="btn-clear-shift" type="button" class="text-[11px] text-slate-500 hover:text-slate-800 transition cursor-pointer">Bersihkan</button>
+                </div>
+                <div id="shift-symbol-picker" class="grid grid-cols-4 gap-1.5">
+                  <!-- Rendered by JS from slots 26..29 -->
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div id="shift-key-feedback" class="text-[11px] leading-relaxed rounded-lg px-2.5 py-2 bg-slate-50 border border-slate-200 text-slate-600">
+            Pilih 5 simbol dari 4 simbol sisa akhir tabel Kunci Utama.
+          </div>
+        </div>
+
+        <!-- LANGKAH 3: Kunci Akhir (Kombinasi Otomatis) -->
+        <div id="card-step-3" class="rounded-2xl bg-slate-50/80 border border-slate-200 p-4 flex flex-col justify-between gap-3 transition">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="badge-step-3" class="w-6 h-6 rounded-lg bg-slate-200 text-slate-500 text-xs font-bold flex items-center justify-center shrink-0">3</span>
+                <div>
+                  <span class="block text-xs font-bold uppercase tracking-wider text-slate-900">Kunci Akhir</span>
+                  <span class="text-[11px] text-slate-500">Kombinasi otomatis (11 huruf)</span>
+                </div>
+              </div>
+              <span id="status-step-3" class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-200">Menunggu</span>
+            </div>
+
+            <!-- Auto-Generated Final Key Output -->
+            <div class="flex items-center gap-2">
+              <div
+                id="output-final-key"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 font-mono text-base font-bold tracking-widest uppercase text-slate-400 select-all min-h-[46px] flex items-center"
+              >
+                —
+              </div>
+              <button
+                id="btn-copy-key"
+                type="button"
+                disabled
+                class="px-3 py-2.5 rounded-xl bg-white hover:bg-slate-100 disabled:opacity-45 disabled:cursor-not-allowed text-slate-700 border border-slate-300 text-xs font-semibold transition cursor-pointer shrink-0"
+              >
+                Salin
+              </button>
+            </div>
+
+            <!-- Live Interleaved Breakdown (11 Slots) -->
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[11px] text-slate-500">
+                <span>Kombinasi selang-seling:</span>
+                <div class="flex items-center gap-2">
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-slate-700"></span> Utama</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-amber-500"></span> Shifting</span>
+                </div>
+              </div>
+              <div id="final-key-breakdown" class="grid grid-cols-11 gap-1">
+                <!-- Rendered by JS -->
+              </div>
+            </div>
+          </div>
+
+          <div id="final-key-feedback" class="text-[11px] leading-relaxed rounded-lg px-2.5 py-2 bg-slate-50 border border-slate-200 text-slate-600">
+            Terbentuk otomatis dari Langkah 1 (posisi ganjil) &amp; Langkah 2 (posisi genap).
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Active Shift Mapping & Sequence Badges -->
+      <div id="shift-info-bar" class="hidden mt-4 pt-4 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-600">Pemetaan Geser Aktif (≤ 4):</span>
+          <div id="shift-map-badges" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-semibold text-slate-600">Pola Angka Geser:</span>
+          <div id="shift-seq-badge" class="font-mono text-xs sm:text-sm font-bold text-amber-800 bg-amber-50 border border-amber-200 px-3 py-1 rounded-lg">
+            1 - 2 - 3 - 1 - 2
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Panel Enkripsi & Dekripsi -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <!-- Mode Tabs & Swap Button -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+        <div class="inline-flex p-1 rounded-xl bg-slate-100 border border-slate-200 w-full sm:w-auto">
+          <button id="tab-encrypt" type="button" class="flex-1 sm:flex-none px-5 py-2 text-sm font-bold rounded-lg bg-crimson-600 text-white shadow-sm transition cursor-pointer">
+            Enkripsi
+          </button>
+          <button id="tab-decrypt" type="button" class="flex-1 sm:flex-none px-5 py-2 text-sm font-bold rounded-lg text-slate-600 hover:text-slate-900 transition cursor-pointer">
+            Dekripsi
+          </button>
+        </div>
+
+        <button id="btn-swap-mode" type="button" class="px-4 py-2 text-xs sm:text-sm font-semibold rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-sm transition flex items-center justify-center gap-2 cursor-pointer">
+          <span>⇄</span>
+          <span id="swap-btn-label">Tukar &amp; Uji Dekripsi</span>
+        </button>
+      </div>
+
+      <!-- Input & Output Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <!-- Input Box -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <label for="text-input" id="input-label" class="text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Teks Asli (Plaintext)
+            </label>
+            <button id="btn-clear-input" type="button" class="text-xs text-slate-500 hover:text-slate-800 transition cursor-pointer">
+              Bersihkan
+            </button>
+          </div>
+          <textarea
+            id="text-input"
+            rows="4"
+            placeholder="Masukkan teks asli (A-Z), contoh: HALLO"
+            class="w-full p-4 rounded-xl bg-white border border-slate-300 focus:border-crimson-500 focus:ring-2 focus:ring-crimson-500/20 outline-none font-mono text-base text-slate-900 placeholder-slate-400 resize-none transition"
+          >HALLO</textarea>
+          <div id="input-notice" class="hidden text-xs text-amber-800 bg-amber-50 border border-amber-200 px-3 py-2 rounded-lg"></div>
+          <div id="process-error" class="hidden text-xs text-crimson-700 bg-crimson-50 border border-crimson-200 px-3 py-2 rounded-lg"></div>
+        </div>
+
+        <!-- Output Box -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <span id="output-label" class="text-xs font-semibold uppercase tracking-wider text-slate-600">
+              Hasil Teks Sandi (Ciphertext)
+            </span>
+            <button id="btn-copy-output" type="button" class="px-3 py-1 text-xs font-semibold rounded-lg bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 shadow-sm transition cursor-pointer">
+              Salin Hasil
+            </button>
+          </div>
+          <div
+            id="text-output"
+            class="w-full min-h-[116px] p-4 rounded-xl bg-slate-50 border border-slate-200 font-mono text-lg font-bold tracking-wider text-emerald-700 break-all select-all flex items-start"
+          >
+            —
+          </div>
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span id="output-meta">Selesaikan pembuatan kunci untuk memproses</span>
+            <span class="font-mono">A–Z Modulo 26</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Visualisasi Matriks Referensi (Tabel Substitusi 3x10) -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <span class="w-2 h-2 rounded-full bg-crimson-600"></span>
+            Matriks Referensi (Tabel Substitusi 3 × 10)
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">30 slot unik dari KPK(6, 10). Slot 1–26 memetakan huruf A–Z; 4 slot akhir memetakan nilai geser 1–4.</p>
+        </div>
+        <div class="flex items-center gap-3 text-xs">
+          <span class="inline-flex items-center gap-1.5 text-slate-600">
+            <span class="w-3 h-3 rounded bg-slate-50 border border-slate-300 inline-block"></span> Huruf A–Z
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-amber-700">
+            <span class="w-3 h-3 rounded bg-amber-50 border border-amber-300 inline-block"></span> Slot Geser (1–4)
+          </span>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto pb-1">
+        <div id="matrix-container" class="min-w-[680px] space-y-2.5">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Tabel Simulasi Langkah demi Langkah -->
+    <section class="bg-white border border-slate-200 rounded-2xl p-5 sm:p-6 shadow-sm">
+      <div class="mb-4">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+          <span class="w-2 h-2 rounded-full bg-crimson-600"></span>
+          Simulasi Langkah demi Langkah
+        </h2>
+        <p class="text-xs text-slate-500 mt-0.5">Rincian perhitungan per karakter untuk verifikasi manual atau demonstrasi presentasi.</p>
+      </div>
+
+      <div class="overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full text-left border-collapse min-w-[600px]">
+          <thead>
+            <tr class="bg-slate-50 text-[11px] uppercase tracking-wider text-slate-600 border-b border-slate-200">
+              <th class="py-3 px-4 font-semibold">No</th>
+              <th id="th-input" class="py-3 px-4 font-semibold">Huruf Asli</th>
+              <th class="py-3 px-4 font-semibold">Kode &amp; Posisi Awal</th>
+              <th id="th-shift" class="py-3 px-4 font-semibold">Geser Maju</th>
+              <th class="py-3 px-4 font-semibold">Posisi Akhir</th>
+              <th id="th-output" class="py-3 px-4 font-semibold">Kode Sandi</th>
+            </tr>
+          </thead>
+          <tbody id="steps-tbody" class="divide-y divide-slate-200 text-sm font-mono bg-white">
+            <!-- Rendered by JS -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="max-w-6xl mx-auto px-4 sm:px-6 py-6 text-center text-xs text-slate-500 border-t border-slate-200">
+    Kriptografi Kartu Remi — Substitusi 6 Simbol (S, H, K, W, J, Q) &amp; Geser Huruf Polialfabetik.
+  </footer>
+
+  <script src="js/app.js" defer></script>
+</body>
+</html>
