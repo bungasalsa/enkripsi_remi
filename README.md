@@ -9,11 +9,11 @@
 ![JavaScript](https://img.shields.io/badge/Vanilla_JS-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
 ![Zero Dependencies](https://img.shields.io/badge/Build-Zero_Setup-10B981?style=for-the-badge)
 ![Purpose](https://img.shields.io/badge/Tujuan-Edukasi_%26_Presentasi-DC2626?style=for-the-badge)
-[![Live Demo](https://img.shields.io/badge/Live_Demo-remi.salsabilla.my.id-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white)](https://remi.salsabilla.my.id)
+[![Live Demo](https://img.shields.io/badge/Live_Demo-remi.bungasalsabilla.my.id-0F172A?style=for-the-badge&logo=googlechrome&logoColor=white)](https://remi.bungasalsabilla.my.id)
 
 *Simulasi kriptografi klasik berbasis 6 simbol kartu remi dengan alur pembuatan kunci berurutan 3 langkah, visualisasi Matriks 3 × 10 real-time, dan tabel perhitungan langkah demi langkah.*
 
-### 🌐 Akses Web Secara Langsung: [https://remi.salsabilla.my.id](https://remi.salsabilla.my.id)
+### 🌐 Akses Web Secara Langsung: [https://remi.bungasalsabilla.my.id](https://remi.bungasalsabilla.my.id)
 
 [Identitas Pembuat](#-identitas-pembuat) •
 [Fitur Utama](#-fitur-utama) •
@@ -33,7 +33,7 @@
 | :--- | :--- |
 | **Nama** | **Bunga Salsabilla** |
 | **NIM** | `25.83.1232` |
-| **Akses Web** | [remi.salsabilla.my.id](https://remi.bungasalsabilla.my.id) |
+| **Akses Web** | [remi.bungasalsabilla.my.id](https://remi.bungasalsabilla.my.id) |
 
 ---
 
@@ -150,7 +150,7 @@ ENKRIPSI KARTU REMI/
 Aplikasi ini dapat langsung dicoba secara online maupun dijalankan secara lokal tanpa instalasi *package* atau proses *build*.
 
 ### Opsi 1 — Akses Online (Live Demo)
-Buka langsung melalui browser di: **[https://remi.salsabilla.my.id](https://remi.salsabilla.my.id)**
+Buka langsung melalui browser di: **[https://remi.bungasalsabilla.my.id](https://remi.bungasalsabilla.my.id)**
 
 ### Opsi 2 — Buka Langsung di Lokal
 1. Clone atau unduh repositori ini:
@@ -179,5 +179,5 @@ Proyek ini dibuat khusus untuk **tujuan edukasi, simulasi, tugas akademik, dan d
 Bebas digunakan untuk keperluan pembelajaran, tugas kuliah, maupun pengembangan lebih lanjut.
 
 <div align="center">
-  <sub>Dibuat dengan ♠️ ♥️ ♣️ ♦️ oleh <strong>Bunga Salsabilla</strong> (<code>25.83.1232</code>) — <a href="https://remi.salsabilla.my.id">remi.salsabilla.my.id</a></sub>
+  <sub>Dibuat dengan ♠️ ♥️ ♣️ ♦️ oleh <strong>Bunga Salsabilla</strong> (<code>25.83.1232</code>) — <a href="https://remi.bungasalsabilla.my.id">remi.bungasalsabilla.my.id</a></sub>
 </div>
