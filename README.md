@@ -33,7 +33,7 @@
 | :--- | :--- |
 | **Nama** | **Bunga Salsabilla** |
 | **NIM** | `25.83.1232` |
-| **Akses Web** | [remi.salsabilla.my.id](https://remi.salsabilla.my.id) |
+| **Akses Web** | [remi.salsabilla.my.id](https://remi.bungasalsabilla.my.id) |
 
 ---
 
